@@ -18,7 +18,7 @@ final class HotkeyService {
     private enum Target {
         case preset(UUID)
         case hidpiToggle
-        case brightness(up: Bool)
+        case brightness(up: Bool, fine: Bool)
         case volume(up: Bool)
         case muteVolume
     }
@@ -56,9 +56,9 @@ final class HotkeyService {
     }
 
     /// Rebuilds every registration from current state: one hotkey per preset
-    /// with a shortcut, plus the static Toggle HiDPI, brightness, volume and mute
-    /// actions. Idempotent; called from launch, PresetService.savePresets(), and
-    /// the recorder.
+    /// with a shortcut, plus the static Toggle HiDPI, brightness (whole and fine
+    /// steps), volume and mute actions. Idempotent; called from launch,
+    /// PresetService.savePresets(), and the recorder.
     func syncRegistrations() {
         for reg in registrations.values { UnregisterEventHotKey(reg.ref) }
         registrations = [:]
@@ -73,10 +73,16 @@ final class HotkeyService {
             register(shortcut, for: .hidpiToggle)
         }
         if let shortcut = SettingsService.shared.brightnessUpShortcut {
-            register(shortcut, for: .brightness(up: true))
+            register(shortcut, for: .brightness(up: true, fine: false))
         }
         if let shortcut = SettingsService.shared.brightnessDownShortcut {
-            register(shortcut, for: .brightness(up: false))
+            register(shortcut, for: .brightness(up: false, fine: false))
+        }
+        if let shortcut = SettingsService.shared.brightnessUpFineShortcut {
+            register(shortcut, for: .brightness(up: true, fine: true))
+        }
+        if let shortcut = SettingsService.shared.brightnessDownFineShortcut {
+            register(shortcut, for: .brightness(up: false, fine: true))
         }
         if let shortcut = SettingsService.shared.volumeUpShortcut {
             register(shortcut, for: .volume(up: true))
@@ -148,9 +154,9 @@ final class HotkeyService {
             Task { await PresetService.shared.applyPreset(preset) }
         case .hidpiToggle:
             toggleHiDPIUnderCursor()
-        case .brightness(let up):
-            BrightnessKeyService.shared.adjustFromShortcut(up: up)
-            startRepeat { BrightnessKeyService.shared.adjustFromShortcut(up: up) }
+        case .brightness(let up, let fine):
+            BrightnessKeyService.shared.adjustFromShortcut(up: up, fine: fine)
+            startRepeat { BrightnessKeyService.shared.adjustFromShortcut(up: up, fine: fine) }
         case .volume(let up):
             BrightnessKeyService.shared.adjustVolumeFromShortcut(up: up)
             startRepeat { BrightnessKeyService.shared.adjustVolumeFromShortcut(up: up) }

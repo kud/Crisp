@@ -226,6 +226,9 @@ struct AdvancedKeyboardTab: View {
                 recorder("Brightness Up", \.brightnessUpShortcut) { settings.brightnessUpShortcut = $0 }
                 recorder("Brightness Down", \.brightnessDownShortcut) { settings.brightnessDownShortcut = $0 }
                 caption("Steps brightness like the brightness keys, on the same displays. For keyboards without them.")
+                recorder("Brightness Up (fine)", \.brightnessUpFineShortcut) { settings.brightnessUpFineShortcut = $0 }
+                recorder("Brightness Down (fine)", \.brightnessDownFineShortcut) { settings.brightnessDownFineShortcut = $0 }
+                caption("A quarter of a step at a time, like Option-Shift with the brightness keys.")
                 recorder("Volume Up", \.volumeUpShortcut) { settings.volumeUpShortcut = $0 }
                 recorder("Volume Down", \.volumeDownShortcut) { settings.volumeDownShortcut = $0 }
                 recorder("Mute", \.muteShortcut) { settings.muteShortcut = $0 }

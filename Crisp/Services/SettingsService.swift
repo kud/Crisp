@@ -79,6 +79,8 @@ final class SettingsService: ObservableObject, @unchecked Sendable {
         static let hidpiShortcut          = "crisp.hidpiShortcut"
         static let brightnessUpShortcut   = "crisp.brightnessUpShortcut"
         static let brightnessDownShortcut = "crisp.brightnessDownShortcut"
+        static let brightnessUpFineShortcut   = "crisp.brightnessUpFineShortcut"
+        static let brightnessDownFineShortcut = "crisp.brightnessDownFineShortcut"
         static let volumeUpShortcut       = "crisp.volumeUpShortcut"
         static let volumeDownShortcut     = "crisp.volumeDownShortcut"
         static let muteShortcut           = "crisp.muteShortcut"
@@ -232,6 +234,28 @@ final class SettingsService: ObservableObject, @unchecked Sendable {
         }
     }
 
+    /// The same, a quarter of a stop at a time, as Option+Shift does with the
+    /// brightness keys (#166). nil when not set.
+    @Published var brightnessUpFineShortcut: KeyboardShortcut? = nil {
+        didSet {
+            if let brightnessUpFineShortcut, let data = try? JSONEncoder().encode(brightnessUpFineShortcut) {
+                defaults.set(data, forKey: Keys.brightnessUpFineShortcut)
+            } else {
+                defaults.removeObject(forKey: Keys.brightnessUpFineShortcut)
+            }
+        }
+    }
+
+    @Published var brightnessDownFineShortcut: KeyboardShortcut? = nil {
+        didSet {
+            if let brightnessDownFineShortcut, let data = try? JSONEncoder().encode(brightnessDownFineShortcut) {
+                defaults.set(data, forKey: Keys.brightnessDownFineShortcut)
+            } else {
+                defaults.removeObject(forKey: Keys.brightnessDownFineShortcut)
+            }
+        }
+    }
+
     /// Global shortcuts that step the speaker volume of the monitor that owns the
     /// default audio output, and mute it, exactly as the volume keys do; nil when
     /// not set. Registration is the caller's job, as above.
@@ -272,6 +296,8 @@ final class SettingsService: ObservableObject, @unchecked Sendable {
             if hidpiShortcut?.sameKeys(as: shortcut) == true { hidpiShortcut = nil }
             if brightnessUpShortcut?.sameKeys(as: shortcut) == true { brightnessUpShortcut = nil }
             if brightnessDownShortcut?.sameKeys(as: shortcut) == true { brightnessDownShortcut = nil }
+            if brightnessUpFineShortcut?.sameKeys(as: shortcut) == true { brightnessUpFineShortcut = nil }
+            if brightnessDownFineShortcut?.sameKeys(as: shortcut) == true { brightnessDownFineShortcut = nil }
             if volumeUpShortcut?.sameKeys(as: shortcut) == true { volumeUpShortcut = nil }
             if volumeDownShortcut?.sameKeys(as: shortcut) == true { volumeDownShortcut = nil }
             if muteShortcut?.sameKeys(as: shortcut) == true { muteShortcut = nil }
@@ -370,6 +396,10 @@ final class SettingsService: ObservableObject, @unchecked Sendable {
         brightnessUpShortcut = defaults.data(forKey: Keys.brightnessUpShortcut)
             .flatMap { try? JSONDecoder().decode(KeyboardShortcut.self, from: $0) }
         brightnessDownShortcut = defaults.data(forKey: Keys.brightnessDownShortcut)
+            .flatMap { try? JSONDecoder().decode(KeyboardShortcut.self, from: $0) }
+        brightnessUpFineShortcut = defaults.data(forKey: Keys.brightnessUpFineShortcut)
+            .flatMap { try? JSONDecoder().decode(KeyboardShortcut.self, from: $0) }
+        brightnessDownFineShortcut = defaults.data(forKey: Keys.brightnessDownFineShortcut)
             .flatMap { try? JSONDecoder().decode(KeyboardShortcut.self, from: $0) }
         volumeUpShortcut = defaults.data(forKey: Keys.volumeUpShortcut)
             .flatMap { try? JSONDecoder().decode(KeyboardShortcut.self, from: $0) }

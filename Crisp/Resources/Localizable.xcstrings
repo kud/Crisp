@@ -253,6 +253,22 @@
     "%lld%%" : {
       "shouldTranslate" : false
     },
+    "A quarter of a step at a time, like Option-Shift with the brightness keys." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次调节四分之一档，与按住 Option-Shift 使用亮度键相同。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次調整四分之一檔，與按住 Option-Shift 使用亮度鍵相同。"
+          }
+        }
+      }
+    },
     "A switch on each display row that disconnects it" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1529,6 +1545,22 @@
         }
       }
     },
+    "Brightness Down (fine)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调低亮度（微调）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "降低亮度（微調）"
+          }
+        }
+      }
+    },
     "Brightness Keys" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1574,6 +1606,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "調高亮度"
+          }
+        }
+      }
+    },
+    "Brightness Up (fine)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调高亮度（微调）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調高亮度（微調）"
           }
         }
       }

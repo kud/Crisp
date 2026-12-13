@@ -388,9 +388,10 @@ final class BrightnessKeyService: @unchecked Sendable {
     /// (issue #160), for keyboards whose brightness keys are missing or taken.
     /// Same stops, fades, banner and targets as the keys, except it moves the
     /// built-in itself under the cursor: a shortcut has no event to pass through.
-    func adjustFromShortcut(up: Bool) {
+    /// `fine` moves a quarter of a stop, as Option+Shift does with the keys (#166).
+    func adjustFromShortcut(up: Bool, fine: Bool = false) {
         if let targets = explicitTargets() {
-            adjustDisplays(targets, up: up)
+            adjustDisplays(targets, up: up, fine: fine)
             return
         }
         let mouse = NSEvent.mouseLocation
@@ -398,7 +399,7 @@ final class BrightnessKeyService: @unchecked Sendable {
               let displayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
               let display = DisplayManagerAccessor.shared.displays.first(where: { $0.displayID == displayID })
         else { return }
-        adjustDisplays([display], up: up)
+        adjustDisplays([display], up: up, fine: fine)
     }
 
     /// Volume shortcuts from Settings > Keyboard Shortcuts (#23, #160) press the
@@ -435,8 +436,7 @@ final class BrightnessKeyService: @unchecked Sendable {
 
     /// Moves each display to its next stop through BrightnessService's smooth
     /// fade, and shows the HUD. Backs every key mode and the shortcuts; `fine`
-    /// is the quarter step Option+Shift asks for (a shortcut always moves a
-    /// whole stop).
+    /// is the quarter step Option+Shift asks for, or a fine shortcut.
     @MainActor
     private func adjustDisplays(_ displays: [DisplayInfo], up: Bool, fine: Bool = false) {
         let screens = NSScreen.screens
