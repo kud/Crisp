@@ -24,15 +24,18 @@ struct KeyboardShortcut: Equatable, Codable {
     private static let nsOption: UInt = 1 << 19
     private static let nsCommand: UInt = 1 << 20
 
-    /// Fails when the combo has none of ⌘, ⌥, ⌃: a bare key (or shift+key) is
-    /// typing, not a shortcut, and registering it would swallow normal input.
+    /// Fails when the combo has none of ⌘, ⌥, ⌃ and the key is not F1–F20: a bare
+    /// key (or shift+key) is typing, not a shortcut, and registering it would swallow
+    /// normal input. Function keys type nothing, so they stand alone or with ⇧ alone,
+    /// the same rule as MonitorControl's recorder.
     init?(keyCode: UInt16, nsModifierFlags: UInt, keyLabel: String) {
         var carbon: UInt32 = 0
         if nsModifierFlags & Self.nsCommand != 0 { carbon |= Self.carbonCommand }
         if nsModifierFlags & Self.nsShift != 0 { carbon |= Self.carbonShift }
         if nsModifierFlags & Self.nsOption != 0 { carbon |= Self.carbonOption }
         if nsModifierFlags & Self.nsControl != 0 { carbon |= Self.carbonControl }
-        guard carbon & (Self.carbonCommand | Self.carbonOption | Self.carbonControl) != 0 else { return nil }
+        let hasAnchor = carbon & (Self.carbonCommand | Self.carbonOption | Self.carbonControl) != 0
+        guard hasAnchor || Self.functionKeyCodes.contains(keyCode) else { return nil }
         self.keyCode = UInt32(keyCode)
         self.carbonModifiers = carbon
         self.keyLabel = keyLabel
@@ -60,6 +63,13 @@ struct KeyboardShortcut: Equatable, Codable {
         guard let ch = characters, !ch.isEmpty else { return "" }
         return ch.uppercased()
     }
+
+    /// F1–F20 (Carbon Events.h kVK_F1…kVK_F20), the keys a shortcut may use with no
+    /// ⌘, ⌥ or ⌃.
+    static let functionKeyCodes: Set<UInt16> = [
+        122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111,
+        105, 107, 113, 106, 64, 79, 80, 90
+    ]
 
     /// Virtual key codes (Carbon Events.h kVK_*) for keys without a printable character.
     private static let specialKeyLabels: [UInt16: String] = [

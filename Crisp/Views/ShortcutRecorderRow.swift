@@ -6,7 +6,8 @@ private let recorderLog = Logger(subsystem: "com.crisp.app", category: "hotkey")
 
 /// One record-in-place shortcut row, shared by Settings > Shortcuts and the
 /// preset form (issue #61). Tapping toggles recording; a local keyDown
-/// monitor captures the next valid combo, Esc cancels. All registered hotkeys
+/// monitor captures the next valid combo (any ⌘⌥⌃ combo, or F1–F20 bare or
+/// with ⇧), Esc cancels. All registered hotkeys
 /// are suspended while recording so bound combos can be re-captured. Commit
 /// semantics live in the binding: Settings commits immediately, the preset
 /// form holds the value in @State until Save.
@@ -94,7 +95,8 @@ struct ShortcutRecorderRow: View {
             }
             let label = KeyboardShortcut.keyLabel(
                 keyCode: event.keyCode, characters: event.charactersIgnoringModifiers)
-            // nil = no ⌘⌥⌃ anchor yet (typing, not a shortcut): swallow, keep listening.
+            // nil = no ⌘⌥⌃ anchor and not an F-key (typing, not a shortcut): swallow,
+            // keep listening.
             if let recorded = KeyboardShortcut(
                 keyCode: event.keyCode, nsModifierFlags: event.modifierFlags.rawValue,
                 keyLabel: label) {

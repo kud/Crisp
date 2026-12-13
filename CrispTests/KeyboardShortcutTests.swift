@@ -22,6 +22,39 @@ final class KeyboardShortcutTests: XCTestCase {
         XCTAssertNil(KeyboardShortcut(keyCode: 4, nsModifierFlags: shift, keyLabel: "H"))
     }
 
+    /// Function keys type nothing, so they need no ⌘⌥⌃ anchor (MonitorControl's rule).
+    func testBareFunctionKeyIsAccepted() {
+        let shortcut = KeyboardShortcut(keyCode: 105, nsModifierFlags: 0, keyLabel: "F13")
+        XCTAssertEqual(shortcut?.carbonModifiers, 0)
+        XCTAssertEqual(shortcut?.display, "F13")
+    }
+
+    func testShiftFunctionKeyIsAccepted() {
+        let shortcut = KeyboardShortcut(keyCode: 118, nsModifierFlags: shift, keyLabel: "F4")
+        XCTAssertEqual(shortcut?.carbonModifiers, KeyboardShortcut.carbonShift)
+        XCTAssertEqual(shortcut?.display, "⇧F4")
+    }
+
+    /// Laptop F-keys pressed with fn carry the function bit; it must not leak into the mask.
+    func testFunctionKeyWithFnBitIsAccepted() {
+        let shortcut = KeyboardShortcut(keyCode: 122, nsModifierFlags: 1 << 23, keyLabel: "F1")
+        XCTAssertEqual(shortcut?.carbonModifiers, 0)
+    }
+
+    /// Every F1–F20 key code is covered, and only those.
+    func testFunctionKeyCodesMatchLabels() {
+        XCTAssertEqual(KeyboardShortcut.functionKeyCodes.count, 20)
+        for code in KeyboardShortcut.functionKeyCodes {
+            XCTAssertTrue(KeyboardShortcut.keyLabel(keyCode: code, characters: nil).hasPrefix("F"))
+        }
+    }
+
+    /// Other non-printing keys (arrows, Space, Return) still need an anchor.
+    func testBareSpecialKeyIsRejected() {
+        XCTAssertNil(KeyboardShortcut(keyCode: 123, nsModifierFlags: 0, keyLabel: "←"))
+        XCTAssertNil(KeyboardShortcut(keyCode: 49, nsModifierFlags: shift, keyLabel: "Space"))
+    }
+
     func testEachAnchorModifierIsAccepted() {
         XCTAssertNotNil(KeyboardShortcut(keyCode: 4, nsModifierFlags: command, keyLabel: "H"))
         XCTAssertNotNil(KeyboardShortcut(keyCode: 4, nsModifierFlags: option, keyLabel: "H"))
